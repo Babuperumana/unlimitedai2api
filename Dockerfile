@@ -1,10 +1,25 @@
-FROM oven/bun:1
+FROM node:20-alpine AS builder
 
 WORKDIR /app
-COPY index.ts .
 
-# Expose port (mặc định 3000)
+# Copy configuration and source files
+COPY package.json package-lock.json* tsconfig.json ./
+COPY index.ts ./
+
+# Install dependencies and build
+RUN npm install
+RUN npm run build
+
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Only copy the built artifacts and package.json
+COPY --from=builder /app/dist ./dist
+COPY package.json ./
+
+# Expose port (default 3000)
 EXPOSE 3000
 
-# Biến môi trường: PORT, API_KEY, LOCALE
-CMD ["bun", "run", "index.ts"]
+# Environment variables: PORT, API_KEY, LOCALE
+CMD ["npm", "start"]
