@@ -14,9 +14,10 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-# Only copy the built artifacts and package.json
+# Copy built artifacts and manifest, then install production deps only
 COPY --from=builder /app/dist ./dist
-COPY package.json ./
+COPY package.json package-lock.json* ./
+RUN npm install --omit=dev
 
 # Expose port (default 3000)
 EXPOSE 3000
